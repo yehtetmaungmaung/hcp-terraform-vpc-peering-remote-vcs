@@ -1,11 +1,11 @@
 data "tfe_outputs" "frontend" {
-  organization = "var.organization"
+  organization = var.organization
   workspace = var.frontend_workspace
 }
 
 
 data "tfe_outputs" "backend" {
-  organization = "var.organization"
+  organization = var.organization
   workspace = var.backend_workspace
 }
 
