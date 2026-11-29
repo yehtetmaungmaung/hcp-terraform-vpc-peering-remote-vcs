@@ -1,6 +1,6 @@
 # live/backend-vpc/main.tf
 module "vpc" {
-  source  = "app.terraform.io/yehtetmaungmaung/vpc/yehtetmaungmaung"
+  source  = "../../modules/vpc"
   version = "1.0.0"
 
   name                = "backend"
