@@ -25,7 +25,7 @@ resource "aws_route" "frontend_to_backend" {
 
   route_table_id            = each.value
   destination_cidr_block    = data.tfe_outputs.backend_vpc.nonsensitive_values.vpc_cidr
-  vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend_vpc.id
+  vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend.id
 }
 
 resource "aws_route" "backend_to_frontend" {
@@ -33,5 +33,5 @@ resource "aws_route" "backend_to_frontend" {
 
   route_table_id            = each.value
   destination_cidr_block    = data.tfe_outputs.frontend_vpc.nonsensitive_values.vpc_cidr
-  vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend_vpc.id
+  vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend.id
 }
