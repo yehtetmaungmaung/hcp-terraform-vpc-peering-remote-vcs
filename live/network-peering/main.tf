@@ -12,7 +12,6 @@ data "tfe_outputs" "backend_vpc" {
 resource "aws_vpc_peering_connection" "frontend_backend" {
   vpc_id        = data.tfe_outputs.frontend_vpc.nonsensitive_values.vpc_id
   peer_vpc_id   = data.tfe_outputs.backend_vpc.nonsensitive_values.vpc_id
-  peer_region   = var.aws_region
   auto_accept   = true
 
   tags = {
