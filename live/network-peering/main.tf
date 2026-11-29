@@ -1,27 +1,18 @@
-data "terraform_remote_state" "frontend" {
-  backend = "s3"
-
-  config = {
-    bucket = "your-terraform-state-bucket"
-    key    = "frontend-vpc/terraform.tfstate"
-    region = "ap-southeast-1"
-  }
+data "tfe_outputs" "frontend" {
+  organization = "var.organization"
+  workspace = var.frontend_workspace
 }
 
-data "terraform_remote_state" "backend" {
-  backend = "s3"
 
-  config = {
-    bucket = "your-terraform-state-bucket"
-    key    = "backend-vpc/terraform.tfstate"
-    region = "ap-southeast-1"
-  }
+data "tfe_outputs" "backend" {
+  organization = "var.organization"
+  workspace = var.backend_workspace
 }
 
 resource "aws_vpc_peering_connection" "frontend_backend" {
-  vpc_id        = data.terraform_remote_state.frontend.outputs.vpc_id
-  peer_vpc_id   = data.terraform_remote_state.backend.outputs.vpc_id
-  peer_region   = "ap-southeast-1"
+  vpc_id        = data.tfe_outputs.frontend.outputs.vpc_id
+  peer_vpc_id   = data.tfe_outputs.backend.outputs.vpc_id
+  peer_region   = var.aws_region
   auto_accept   = true
 
   tags = {
@@ -30,17 +21,17 @@ resource "aws_vpc_peering_connection" "frontend_backend" {
 }
 
 resource "aws_route" "frontend_to_backend" {
-  for_each = toset(data.terraform_remote_state.frontend.outputs.private_route_table_ids)
+  for_each = toset(data.tfe_outputs.frontend.outputs.private_route_table_ids)
 
   route_table_id            = each.value
-  destination_cidr_block    = data.terraform_remote_state.backend.outputs.vpc_cidr
+  destination_cidr_block    = data.tfe_outputs.backend.outputs.vpc_cidr
   vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend.id
 }
 
 resource "aws_route" "backend_to_frontend" {
-  for_each = toset(data.terraform_remote_state.backend.outputs.private_route_table_ids)
+  for_each = toset(data.tfe_outputs.backend.outputs.private_route_table_ids)
 
   route_table_id            = each.value
-  destination_cidr_block    = data.terraform_remote_state.frontend.outputs.vpc_cidr
+  destination_cidr_block    = data.tfe_outputs.frontend.outputs.vpc_cidr
   vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend.id
 }
