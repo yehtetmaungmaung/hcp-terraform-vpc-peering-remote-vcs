@@ -1,7 +1,6 @@
 # live/backend-vpc/main.tf
 module "vpc" {
   source  = "../../modules/vpc"
-  version = "1.0.0"
 
   name                = "backend"
   cidr_block          = "192.168.0.0/16"
