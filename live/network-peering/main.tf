@@ -10,8 +10,8 @@ data "tfe_outputs" "backend_vpc" {
 }
 
 resource "aws_vpc_peering_connection" "frontend_backend" {
-  vpc_id        = data.tfe_outputs.frontend_vpc.nonsensitive_vaules.vpc_id
-  peer_vpc_id   = data.tfe_outputs.backend_vpc.nonsensitive_vaules.vpc_id
+  vpc_id        = data.tfe_outputs.frontend_vpc.nonsensitive_values.vpc_id
+  peer_vpc_id   = data.tfe_outputs.backend_vpc.nonsensitive_values.vpc_id
   peer_region   = var.aws_region
   auto_accept   = true
 
@@ -21,17 +21,17 @@ resource "aws_vpc_peering_connection" "frontend_backend" {
 }
 
 resource "aws_route" "frontend_to_backend" {
-  for_each = toset(data.tfe_outputs.frontend_vpc.nonsensitive_vaules.private_route_table_ids)
+  for_each = toset(data.tfe_outputs.frontend_vpc.nonsensitive_values.private_route_table_ids)
 
   route_table_id            = each.value
-  destination_cidr_block    = data.tfe_outputs.backend_vpc.nonsensitive_vaules.vpc_cidr
+  destination_cidr_block    = data.tfe_outputs.backend_vpc.nonsensitive_values.vpc_cidr
   vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend_vpc.id
 }
 
 resource "aws_route" "backend_to_frontend" {
-  for_each = toset(data.tfe_outputs.backend_vpc.nonsensitive_vaules.private_route_table_ids)
+  for_each = toset(data.tfe_outputs.backend_vpc.nonsensitive_values.private_route_table_ids)
 
   route_table_id            = each.value
-  destination_cidr_block    = data.tfe_outputs.frontend_vpc.nonsensitive_vaules.vpc_cidr
+  destination_cidr_block    = data.tfe_outputs.frontend_vpc.nonsensitive_values.vpc_cidr
   vpc_peering_connection_id = aws_vpc_peering_connection.frontend_backend_vpc.id
 }
