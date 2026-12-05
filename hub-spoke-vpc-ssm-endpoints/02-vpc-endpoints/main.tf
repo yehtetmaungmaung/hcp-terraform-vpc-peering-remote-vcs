@@ -46,6 +46,15 @@ resource "aws_vpc_endpoint" "s3" {
   security_group_ids  = [aws_security_group.endpoints_sg.id]
   subnet_ids          = var.endpoint_subnet_ids
 
+   private_dns_enabled = true
+
+  dns_options {
+    # false = in-VPC traffic ALSO resolves to the interface endpoint.
+    # true  = only on-prem / inbound resolver queries get the private IPs,
+    #         in-VPC traffic keeps using the gateway endpoint (needs one to exist).
+    private_dns_only_for_inbound_resolver_endpoint = false
+  }
+
   tags = {
     Name = "s3-endpoint"
   }
