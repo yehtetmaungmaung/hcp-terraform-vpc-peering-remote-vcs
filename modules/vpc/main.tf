@@ -74,6 +74,7 @@ resource "aws_route_table_association" "private" {
 # Internet Gateway and igw route for public subnets
 ####################################################################
 resource "aws_internet_gateway" "this" {
+  count = var.create_internet_gateway ? 1 : 0
   vpc_id = aws_vpc.this.id
 
   tags = {
@@ -82,10 +83,10 @@ resource "aws_internet_gateway" "this" {
 }
 
 resource "aws_route" "public_internet_access" {
-  count                  = length(var.public_subnet_cidrs)
+  count                  = var.create_internet_gateway && length(var.public_subnet_cidrs) > 0 ? length(var.public_subnet_cidrs) : 0
   route_table_id         = aws_route_table.public[count.index].id
   destination_cidr_block = "0.0.0.0/0"
-  gateway_id             = aws_internet_gateway.this.id
+  gateway_id             = aws_internet_gateway.this[0].id
 }
 
 ####################################################################
@@ -94,7 +95,7 @@ resource "aws_route" "public_internet_access" {
 resource "aws_eip" "nat" {
   count = length(var.public_subnet_cidrs)
   domain = "vpc"
-  depends_on = [aws_internet_gateway.this]
+  depends_on = [aws_internet_gateway.this[0]]
 }
 
 resource "aws_nat_gateway" "this" {
@@ -106,11 +107,11 @@ resource "aws_nat_gateway" "this" {
     Name = "${var.name}-nat-${count.index}"
   }
 
-  depends_on = [aws_internet_gateway.this]
+  depends_on = [aws_internet_gateway.this[0]]
 }
 
 resource "aws_route" "private_nat_access" {
-  count                  = length(var.private_subnet_cidrs)
+  count                  = var.create_nat_gateway && length(var.private_subnet_cidrs) > 0 ? length(var.private_subnet_cidrs) : 0
   route_table_id         = aws_route_table.private[count.index].id
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.this[count.index % length(var.public_subnet_cidrs)].id

@@ -19,12 +19,22 @@ variable "enable_dns_hostnames" {
 
 variable "public_subnet_cidrs" {
   type = list(string)
+  default = []
 }
 
 variable "private_subnet_cidrs" {
   type = list(string)
+  default = []
 }
 
 variable "azs" {
   type = list(string)
+}
+
+variable "create_internet_gateway" {
+  type    = bool
+}
+
+variable "create_nat_gateway" {
+  type    = bool
 }
